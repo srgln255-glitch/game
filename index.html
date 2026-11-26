@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>УЛААНБААТАР 10D — Монгол Авто Жолоодлого</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Fullscreen 3D Canvas Container (live both on website landing & during gameplay) -->
+  <div id="game-container"></div>
+
+  <!-- 10D Speed Lines & Rain Vignette Overlay -->
+  <div id="speed-vignette"></div>
+
+  <!-- Toast / Discovery / Fare Notification -->
+  <div id="banner-toast" class="hidden"></div>
+
+  <!-- ================= MODERN WEBSITE LANDING & GARAGE SHELL ================= -->
+  <div id="web-shell">
+    <!-- Top Modern Navbar -->
+    <header class="top-nav">
+      <div class="brand">
+        <div class="brand-emblem">
+          <span class="soyombo-dot">☀</span>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">UB DRIVE <span class="accent">10D</span></span>
+          <span class="brand-sub">УЛААНБААТАР ХОТЫН 10D ЖОЛООДЛОГЫН ПЛАТФОРМ</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="play"><span>🏙️</span> Хот ба Горим</button>
+        <button class="nav-tab" data-tab="garage"><span>🚘</span> Авто Парк</button>
+        <button class="nav-tab" data-tab="map"><span>🗺️</span> Хотын Зураг</button>
+        <button class="nav-tab" data-tab="guide"><span>🎮</span> Удирдлага</button>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="time-switcher" title="Цаг агаар / Өдөр Шөнө">
+          <button class="time-btn active" data-time="day">☀️ Өдөр</button>
+          <button class="time-btn" data-time="sunset">🌇 Жаргал</button>
+          <button class="time-btn" data-time="night">🌙 Шөнө</button>
+        </div>
+        <div class="weather-switcher" title="Цаг уур">
+          <button class="weather-btn active" data-weather="clear">🌤️</button>
+          <button class="weather-btn" data-weather="snow" title="УБ Цас">❄️</button>
+          <button class="weather-btn" data-weather="rain" title="Бороо">🌧️</button>
+        </div>
+        <button id="web-sound-btn" class="pill-btn" title="Дуу нээх/хаах">🔊 Дуу</button>
+      </div>
+    </header>
+
+    <!-- Main Hero / Split Content Area -->
+    <main class="web-main">
+      <!-- TAB 1: PLAY & MODES -->
+      <section class="tab-panel active" id="tab-play">
+        <div class="hero-grid">
+          <div class="hero-left glass-card">
+            <div class="hero-badge">
+              <span class="pulse-dot"></span>
+              <span>LIVE 3D УЛААНБААТАР • 60 FPS WEBGL</span>
+            </div>
+            <h1 class="hero-title">
+              Улаанбаатарын гудамжаар<br />
+              <span class="gradient-text">Монгол машинаа жолоод.</span>
+            </h1>
+            <p class="hero-desc">
+              Сүхбаатарын талбай, Blue Sky цамхаг, Улсын Их Дэлгүүр, Гандан, Энхтайвны гүүр, Зайсан толгой хүртэл 3D Улаанбаатар хотоор Приус 20, Ланд Крузер 200, Лексус 570, Портер унан давхиарай.
+            </p>
+
+            <!-- Active Car Mini Pill -->
+            <div class="selected-car-strip">
+              <div class="strip-info">
+                <span class="strip-label">СОНГОСОН ХҮЛЭГ</span>
+                <strong id="hero-car-name">Toyota Prius 20 (Приус 20)</strong>
+                <span class="plate-badge" id="hero-car-plate">4820 УБА</span>
+              </div>
+              <button class="ghost-btn" id="btn-goto-garage">Машин солих →</button>
+            </div>
+
+            <!-- Mode Selector Cards -->
+            <div class="mode-grid">
+              <button class="mode-card" data-mode="freeroam">
+                <div class="mode-top">
+                  <span class="mode-icon">🧭</span>
+                  <span class="mode-tag">Чөлөөт</span>
+                </div>
+                <h3>Чөлөөт Аялал</h3>
+                <p>Хотын 8 дурсгалт газрыг нээж, Алтан Соёмбо цуглуул.</p>
+                <div class="mode-stat" id="best-freeroam">Нээсэн: 0/8</div>
+              </button>
+
+              <button class="mode-card" data-mode="taxi">
+                <div class="mode-top">
+                  <span class="mode-icon">🚕</span>
+                  <span class="mode-tag gold">Төгрөг ₮</span>
+                </div>
+                <h3>УБ Такси</h3>
+                <p>Зорчигч авч Их Дэлгүүр, Зайсан, Гандан руу хүргэ.</p>
+                <div class="mode-stat" id="best-taxi">Дээд орлого: 0₮</div>
+              </button>
+
+              <button class="mode-card" data-mode="timetrial">
+                <div class="mode-top">
+                  <span class="mode-icon">⚡</span>
+                  <span class="mode-tag cyan">Уралдаан</span>
+                </div>
+                <h3>Энхтайвны Сорил</h3>
+                <p>14 хурдны цэгийг хамгийн богино хугацаанд туул.</p>
+                <div class="mode-stat" id="best-timetrial">Шилдэг цаг: —</div>
+              </button>
+
+              <button class="mode-card" data-mode="drift">
+                <div class="mode-top">
+                  <span class="mode-icon">🔥</span>
+                  <span class="mode-tag crimson">Дрифт</span>
+                </div>
+                <h3>УБ Дрифт Хаан</h3>
+                <p>90 секундэд хотын төвөөр дрифт хийж оноо хураа.</p>
+                <div class="mode-stat" id="best-drift">Дээд оноо: 0</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Floating 3D Showcase Info -->
+          <div class="hero-right">
+            <div class="showcase-hud glass-card">
+              <div class="showcase-header">
+                <span class="showcase-chip">3D ШОУРҮҮМ</span>
+                <span class="showcase-tip">Хулганаар чирж эргүүлнэ үү</span>
+              </div>
+              <div class="showcase-specs" id="showcase-quick-specs">
+                <div class="spec-pill"><span>Хөдөлгүүр</span><strong id="spec-engine">1.5L Hybrid</strong></div>
+                <div class="spec-pill"><span>Дээд хурд</span><strong id="spec-topspeed">165 км/ц</strong></div>
+                <div class="spec-pill"><span>Хөтлөгч</span><strong id="spec-drive">FWD</strong></div>
+              </div>
+              <button class="cta-launch-btn" id="btn-quick-launch">
+                <span>ХОТ РУУ ГАРАХ</span>
+                <span class="cta-arrow">▶</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: GARAGE / CAR DEALERSHIP -->
+      <section class="tab-panel" id="tab-garage">
+        <div class="garage-layout">
+          <div class="garage-sidebar glass-card">
+            <div class="panel-head">
+              <h2>Монголын Авто Парк (10 Машин)</h2>
+              <p>Улаанбаатарын замд хамгийн их харагддаг 10 бодит машин</p>
+            </div>
+
+            <div class="car-list" id="garage-car-list">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="garage-inspector glass-card">
+            <div class="inspector-head">
+              <div>
+                <span class="inspector-category" id="insp-cat">ГИБРИД ХОТ ХӨЛӨГ</span>
+                <h2 id="insp-name">Toyota Prius 20</h2>
+              </div>
+              <div class="mongol-plate" id="insp-plate">
+                <div class="plate-mng"><span>☀</span><small>MNG</small></div>
+                <div class="plate-num" id="insp-plate-text">4820 УБА</div>
+              </div>
+            </div>
+
+            <p class="insp-desc" id="insp-desc"></p>
+
+            <div class="stat-bars">
+              <div class="sbar">
+                <div class="sbar-top"><span>Хурд</span><strong id="bar-val-speed">72</strong></div>
+                <div class="sbar-track"><div class="sbar-fill" id="bar-speed"></div></div>
+              </div>
+              <div class="sbar">
+                <div class="sbar-top"><span>Хурдатгал</span><strong id="bar-val-accel">68</strong></div>
+                <div class="sbar-track"><div class="sbar-fill cyan" id="bar-accel"></div></div>
+              </div>
+              <div class="sbar">
+                <div class="sbar-top"><span>Жолоодлого</span><strong id="bar-val-hand">85</strong></div>
+                <div class="sbar-track"><div class="sbar-fill gold" id="bar-hand"></div></div>
+              </div>
+            </div>
+
+            <div class="color-picker-row">
+              <span>Өнгө сонгох:</span>
+              <div class="color-swatches" id="color-swatches"></div>
+            </div>
+
+            <div class="inspector-actions">
+              <button class="cta-launch-btn" id="btn-drive-selected">
+                <span>ЭНЭ МАШИНААР ЖОЛООДОХ</span>
+                <span class="cta-arrow">▶</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: CITY MAP & LANDMARKS -->
+      <section class="tab-panel" id="tab-map">
+        <div class="map-layout glass-card">
+          <div class="panel-head">
+            <h2>Улаанбаатар Хотын 3D Зураглал</h2>
+            <p>Сүхбаатарын талбайгаас Зайсан толгой, Гандан хийд хүртэлх бүсүүд</p>
+          </div>
+          <div class="landmarks-grid" id="landmarks-directory">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: CONTROLS & GUIDE -->
+      <section class="tab-panel" id="tab-guide">
+        <div class="guide-layout glass-card">
+          <div class="panel-head">
+            <h2>Жолоодлогын Удирдлага ба Боломжууд</h2>
+            <p>Компьютер болон гар утаснаас тоглоход бэлэн</p>
+          </div>
+          <div class="guide-grid">
+            <div class="guide-item"><div class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / Сум</div><strong>Хааз, Тормос, Жолоо</strong><span>Урагш, ухрах, эргэх</span></div>
+            <div class="guide-item"><div class="keys"><kbd>Space</kbd></div><strong>Гар тормос / Дрифт</strong><span>Хурдтай эргэж дрифт хийнэ</span></div>
+            <div class="guide-item"><div class="keys"><kbd>Shift</kbd></div><strong>Турбо / Гибрид Хүч</strong><span>Хурдан гүйцэж түрүүлэх</span></div>
+            <div class="guide-item"><div class="keys"><kbd>H</kbd></div><strong>Дуут дохио (Сигнал)</strong><span>Замын түгжрэлд дохио өгнө</span></div>
+            <div class="guide-item"><div class="keys"><kbd>L</kbd></div><strong>Их Гэрэл</strong><span>Шөнийн Улаанбаатарт гэрэл асаана</span></div>
+            <div class="guide-item"><div class="keys"><kbd>C</kbd></div><strong>Камер солих</strong><span>Гадна, Капот, Дрон, Дээрээс</span></div>
+            <div class="guide-item"><div class="keys"><kbd>R</kbd></div><strong>Зам дээр буцаах</strong><span>Машин гацвал тэгшилнэ</span></div>
+            <div class="guide-item"><div class="keys"><kbd>P</kbd> / <kbd>Esc</kbd></div><strong>Түр зогсоох</strong><span>Тоглоомыг түр амраана</span></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= IN-GAME HUD ================= -->
+  <div id="hud" class="hidden">
+    <!-- Top Left: Mode, District, Score / Fare / Timer -->
+    <div class="hud-top">
+      <div class="hud-glass hud-mission">
+        <div class="hud-badges">
+          <span class="mode-pill" id="hud-mode-name">ЧӨЛӨӨТ АЯЛАЛ</span>
+          <span class="district-pill" id="hud-district">📍 Сүхбаатарын Талбай</span>
+        </div>
+        <div class="hud-stats-row">
+          <div class="hstat">
+            <span class="hstat-lbl" id="hud-stat1-lbl">ТӨГРӨГ / ОНОО</span>
+            <strong class="hstat-val gold" id="hud-stat1-val">0</strong>
+          </div>
+          <div class="hstat">
+            <span class="hstat-lbl" id="hud-stat2-lbl">ДААЛГАВАР</span>
+            <strong class="hstat-val" id="hud-stat2-val">0/8</strong>
+          </div>
+          <div class="hstat">
+            <span class="hstat-lbl" id="hud-stat3-lbl">ЦУВРАЛ</span>
+            <strong class="hstat-val cyan" id="hud-stat3-val">x1</strong>
+          </div>
+        </div>
+        <div class="mission-objective" id="hud-objective">Хотын дурсгалт газруудыг нээж аял!</div>
+      </div>
+
+      <!-- Top Right: Live UB Minimap + Quick Tools -->
+      <div class="hud-glass hud-map-box">
+        <canvas id="minimap" width="164" height="164"></canvas>
+        <div class="hud-tool-row">
+          <button id="btn-hud-time" class="icon-btn" title="Өдөр/Шөнө солих (T)">🌙</button>
+          <button id="btn-hud-weather" class="icon-btn" title="Цас/Бороо (V)">❄️</button>
+          <button id="btn-hud-radio" class="icon-btn" title="UB FM Радио (M)">📻</button>
+          <button id="btn-hud-lights" class="icon-btn" title="Их гэрэл (L)">💡</button>
+          <button id="btn-hud-cam" class="icon-btn" title="Камер / Салон (C)">🎥</button>
+          <button id="btn-hud-sound" class="icon-btn" title="Дуу">🔊</button>
+          <button id="btn-hud-pause" class="icon-btn" title="Цэс (P)">⏸</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom: Digital Car Cluster + Quick Controls -->
+    <div class="hud-bottom">
+      <div class="hud-glass hud-controls-bar">
+        <span><kbd>WASD</kbd> Жолоодох</span>
+        <span><kbd>Space</kbd> Дрифт</span>
+        <span><kbd>Shift</kbd> Турбо</span>
+        <span><kbd>C</kbd> Камер/Салон</span>
+        <span><kbd>M</kbd> UB Радио</span>
+        <span><kbd>V</kbd> Цас/Бороо</span>
+        <span><kbd>H</kbd> Дохио</span>
+        <span><kbd>L</kbd> Гэрэл</span>
+      </div>
+
+      <div class="hud-glass speedo-cluster">
+        <div class="speedo-meta">
+          <span class="car-tag" id="hud-car-tag">PRIUS 20</span>
+          <span class="plate-mini" id="hud-car-plate">4820 УБА</span>
+        </div>
+        <div class="speedo-main">
+          <div class="speed-num" id="hud-speed">0</div>
+          <div class="speed-unit">КМ/Ц</div>
+          <div class="gear-badge" id="hud-gear">N</div>
+        </div>
+        <div class="boost-row">
+          <span>ТУРБО / ЭРЧИМ</span>
+          <div class="boost-track"><div class="boost-fill" id="hud-boost-bar"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile / Touch On-screen Controls (visible on touch/narrow screens) -->
+    <div id="touch-controls" class="touch-controls">
+      <div class="touch-left">
+        <button class="tbtn" data-key="KeyA">◀</button>
+        <button class="tbtn" data-key="KeyD">▶</button>
+      </div>
+      <div class="touch-right">
+        <button class="tbtn small" data-key="Space">ДРИФТ</button>
+        <button class="tbtn small boost" data-key="ShiftLeft">⚡</button>
+        <button class="tbtn" data-key="KeyS">▼</button>
+        <button class="tbtn gas" data-key="KeyW">▲</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PAUSE OVERLAY ================= -->
+  <div id="pause-overlay" class="modal-overlay hidden">
+    <div class="modal-card glass-card">
+      <span class="modal-tag">УЛААНБААТАР 3D</span>
+      <h2>ТҮР ЗОГСЛОО</h2>
+      <p>Машинаа замын хажууд түр зогсоолоо.</p>
+      <div class="modal-actions">
+        <button id="btn-resume" class="cta-launch-btn">Үргэлжлүүлэх</button>
+        <button id="btn-restart" class="secondary-btn">Дахин эхлэх</button>
+        <button id="btn-menu" class="secondary-btn">Авто Парк / Вэбсайт руу</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= RESULT OVERLAY ================= -->
+  <div id="result-overlay" class="modal-overlay hidden">
+    <div class="modal-card glass-card">
+      <span class="modal-tag" id="result-badge">АЯЛАЛ ДУУСЛАА</span>
+      <h2 id="result-title">БАЯР ХҮРГЭЕ!</h2>
+      <p id="result-subtitle"></p>
+      <div class="result-stats" id="result-stats"></div>
+      <div class="modal-actions">
+        <button id="btn-play-again" class="cta-launch-btn">Дахин тоглох</button>
+        <button id="btn-result-menu" class="secondary-btn">Вэбсайт &amp; Гараж руу</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/three.min.js" defer></script>
+  <script src="js/audio.js" defer></script>
+  <script src="js/vehicles.js" defer></script>
+  <script src="js/city.js" defer></script>
+  <script src="js/modes.js" defer></script>
+  <script src="js/game.js" defer></script>
+</body>
+</html>

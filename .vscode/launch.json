@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Улаанбаатар 3D (Edge)",
+      "type": "msedge",
+      "request": "launch",
+      "url": "http://127.0.0.1:8090/",
+      "webRoot": "${workspaceFolder}",
+      "preLaunchTask": "Start UB Drive 3D Server"
+    },
+    {
+      "name": "Улаанбаатар 3D (Chrome)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://127.0.0.1:8090/",
+      "webRoot": "${workspaceFolder}",
+      "preLaunchTask": "Start UB Drive 3D Server"
+    }
+  ]
+}
