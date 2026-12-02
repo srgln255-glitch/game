@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐎 Мори Урлдаан</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: linear-gradient(135deg, #1a0a00 0%, #3d1c00 50%, #1a0a00 100%);
+    min-height: 100vh;
+    font-family: 'Orbitron', 'Segoe UI', sans-serif;
+    color: #fff;
+    overflow-x: hidden;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 2.5em;
+    padding: 20px;
+    color: #ffd700;
+    text-shadow: 0 0 20px #ff8c00, 0 0 40px #ff4500;
+    letter-spacing: 4px;
+  }
+
+  #controls {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    padding: 0 10px;
+  }
+
+  .btn {
+    padding: 12px 30px;
+    font-size: 1.1em;
+    font-family: inherit;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.2s;
+    letter-spacing: 2px;
+  }
+
+  .btn-start {
+    background: linear-gradient(135deg, #ff6a00, #ee0979);
+    color: white;
+    box-shadow: 0 4px 20px #ff6a0066;
+  }
+  .btn-start:hover { transform: scale(1.07); box-shadow: 0 6px 30px #ff6a0099; }
+  .btn-start:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .btn-reset {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    color: #aaa;
+    border: 1px solid #444;
+  }
+  .btn-reset:hover { color: #fff; border-color: #ffd700; }
+
+  #track-container {
+    background: linear-gradient(180deg, #1a6b00 0%, #2d8c00 50%, #1a6b00 100%);
+    border: 4px solid #ffd700;
+    border-radius: 16px;
+    margin: 10px auto;
+    max-width: 900px;
+    padding: 20px 10px;
+    position: relative;
+    box-shadow: 0 0 30px #ffd70055, inset 0 0 50px #0007;
+    overflow: hidden;
+  }
+
+  /* Grass stripes */
+  #track-container::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 72px,
+      rgba(0,0,0,0.08) 72px,
+      rgba(0,0,0,0.08) 144px
+    );
+    pointer-events: none;
+  }
+
+  .lane {
+    display: flex;
+    align-items: center;
+    height: 72px;
+    border-bottom: 1px dashed rgba(255,255,255,0.15);
+    position: relative;
+    margin: 2px 0;
+  }
+
+  .lane:last-child { border-bottom: none; }
+
+  .lane-num {
+    width: 36px;
+    text-align: center;
+    font-size: 1em;
+    color: #fff9;
+    flex-shrink: 0;
+    font-weight: bold;
+  }
+
+  .lane-track {
+    flex: 1;
+    height: 60px;
+    position: relative;
+    border-radius: 4px;
+  }
+
+  /* Finish line */
+  .finish-line {
+    position: absolute;
+    right: 60px;
+    top: 0; bottom: 0;
+    width: 8px;
+    background: repeating-linear-gradient(
+      0deg,
+      #000 0px, #000 10px,
+      #fff 10px, #fff 20px
+    );
+    opacity: 0.6;
+    z-index: 2;
+  }
+
+  .horse-wrap {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: left 0.1s linear;
+    z-index: 5;
+    filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.5));
+  }
+
+  .horse-emoji {
+    font-size: 2.4em;
+    line-height: 1;
+    display: inline-block;
+    animation: none;
+  }
+
+  .horse-emoji.running {
+    animation: gallop 0.3s infinite alternate;
+  }
+
+  @keyframes gallop {
+    0% { transform: scaleX(1) translateY(0px); }
+    50% { transform: scaleX(1) translateY(-3px); }
+    100% { transform: scaleX(1) translateY(0px); }
+  }
+
+  .horse-label {
+    font-size: 0.65em;
+    font-weight: bold;
+    white-space: nowrap;
+    text-shadow: 1px 1px 3px #000;
+    background: rgba(0,0,0,0.5);
+    padding: 2px 5px;
+    border-radius: 8px;
+  }
+
+  /* Betting panel */
+  #bet-panel {
+    max-width: 900px;
+    margin: 15px auto;
+    background: rgba(0,0,0,0.5);
+    border: 2px solid #ffd70088;
+    border-radius: 12px;
+    padding: 15px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #bet-panel label {
+    color: #ffd700;
+    font-size: 0.9em;
+    letter-spacing: 1px;
+  }
+
+  #bet-horse {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #ffd700;
+    background: #1a0a00;
+    color: #ffd700;
+    font-family: inherit;
+    font-size: 0.9em;
+  }
+
+  #bet-amount {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #ffd700;
+    background: #1a0a00;
+    color: #ffd700;
+    font-family: inherit;
+    font-size: 0.9em;
+    width: 100px;
+  }
+
+  #wallet {
+    color: #00ff99;
+    font-size: 1em;
+    font-weight: bold;
+  }
+
+  /* Results */
+  #result-banner {
+    max-width: 900px;
+    margin: 10px auto;
+    text-align: center;
+    min-height: 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  #result-text {
+    font-size: 1.5em;
+    font-weight: bold;
+    color: #ffd700;
+    text-shadow: 0 0 20px #ffd700;
+  }
+
+  #bet-result {
+    font-size: 1.1em;
+    font-weight: bold;
+  }
+
+  .win-text { color: #00ff88; }
+  .lose-text { color: #ff4455; }
+
+  /* Leaderboard */
+  #leaderboard {
+    max-width: 900px;
+    margin: 10px auto 30px;
+    text-align: center;
+  }
+
+  #leaderboard h2 {
+    color: #ffd700;
+    font-size: 1em;
+    margin-bottom: 10px;
+    letter-spacing: 2px;
+  }
+
+  #leaderboard ol {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+
+  #leaderboard ol li {
+    background: rgba(255,215,0,0.1);
+    border: 1px solid #ffd70066;
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 0.85em;
+    color: #fff;
+  }
+
+  /* Confetti canvas */
+  #confetti-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  /* Odds display */
+  .odds-badge {
+    font-size: 0.75em;
+    color: #ffcc00;
+    background: rgba(0,0,0,0.4);
+    padding: 2px 6px;
+    border-radius: 6px;
+    margin-left: 4px;
+  }
+
+  /* Speed bar */
+  .speed-bar-wrap {
+    position: absolute;
+    bottom: 2px;
+    left: 0; right: 0;
+    height: 4px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 2px;
+  }
+  .speed-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #00ff88, #ffd700);
+    border-radius: 2px;
+    transition: width 0.2s;
+  }
+
+  #status-msg {
+    text-align: center;
+    color: #aaa;
+    font-size: 0.85em;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<h1>🏇 МОРИ УРЛДААН 🏇</h1>
+
+<div id="controls">
+  <button class="btn btn-start" id="startBtn" onclick="startRace()">🚦 ЭХЛЭХ</button>
+  <button class="btn btn-reset" onclick="resetRace()">🔄 ДАХИАД</button>
+</div>
+
+<div id="bet-panel">
+  <span id="wallet">💰 Мөнгө: 1000₮</span>
+  &nbsp;|&nbsp;
+  <label>Хонжворын мори:</label>
+  <select id="bet-horse"></select>
+  &nbsp;
+  <label>Дүн:</label>
+  <input type="number" id="bet-amount" value="100" min="10" max="10000" step="10">
+  <span id="bet-odds-display" class="odds-badge"></span>
+</div>
+
+<div id="status-msg" id="status-msg">🎯 Дуртай морио сонгоод, мөнгөө тавь!</div>
+
+<div id="track-container">
+  <div class="finish-line"></div>
+  <!-- Lanes generated by JS -->
+</div>
+
+<div id="result-banner">
+  <div id="result-text"></div>
+  <div id="bet-result"></div>
+</div>
+
+<div id="leaderboard">
+  <h2>🏆 ДҮНГИЙН ХҮСНЭГТ</h2>
+  <ol id="rank-list"></ol>
+</div>
+
+<script>
+// ===== CONFIG =====
+const HORSES = [
+  { name: "Алтан Нуур",   emoji: "🐎", color: "#ffd700", baseSpeed: 2.8 },
+  { name: "Хар Салхи",    emoji: "🐴", color: "#555",    baseSpeed: 3.0 },
+  { name: "Улаан Морь",   emoji: "🐎", color: "#cc2200", baseSpeed: 2.6 },
+  { name: "Цагаан Оргил", emoji: "🐴", color: "#eee",    baseSpeed: 2.9 },
+  { name: "Тэнгэрийн Шувуу", emoji: "🐎", color: "#00aaff", baseSpeed: 2.7 },
+  { name: "Аан Даваа",    emoji: "🐴", color: "#aa44ff", baseSpeed: 3.1 },
+];
+
+const FINISH_PCT = 0.88; // fraction of track width = finish line
+const TICK_MS    = 50;   // animation frame rate
+const TRACK_W    = () => document.querySelector('.lane-track')?.offsetWidth || 700;
+
+let raceState    = 'idle'; // idle | running | finished
+let positions    = [];     // 0..1 fraction of track
+let speeds       = [];
+let finishOrder  = [];
+let wallet       = 1000;
+let animTimer    = null;
+let horseDivs    = [];
+let speedBars    = [];
+
+// ===== ODDS =====
+function calcOdds(horse) {
+  // Faster base speed = lower odds (favorites)
+  const inv = 1 / horse.baseSpeed;
+  const total = HORSES.reduce((s, h) => s + 1/h.baseSpeed, 0);
+  const prob = inv / total;
+  const odds = +(1 / prob * 0.85).toFixed(1); // house edge
+  return Math.max(1.3, odds);
+}
+
+const ODDS = HORSES.map(calcOdds);
+
+// ===== BUILD UI =====
+function buildTrack() {
+  const container = document.getElementById('track-container');
+  container.querySelectorAll('.lane').forEach(e => e.remove());
+
+  horseDivs = [];
+  speedBars = [];
+  positions = HORSES.map(() => 0);
+  speeds    = HORSES.map(h => h.baseSpeed);
+  finishOrder = [];
+
+  HORSES.forEach((horse, i) => {
+    const lane = document.createElement('div');
+    lane.className = 'lane';
+    lane.innerHTML = `<div class="lane-num">${i+1}</div><div class="lane-track" id="lt${i}"></div>`;
+    container.appendChild(lane);
+
+    const lt = lane.querySelector('.lane-track');
+
+    // Speed bar
+    const sbw = document.createElement('div');
+    sbw.className = 'speed-bar-wrap';
+    const sb = document.createElement('div');
+    sb.className = 'speed-bar';
+    sb.style.width = '0%';
+    sbw.appendChild(sb);
+    lt.appendChild(sbw);
+    speedBars.push(sb);
+
+    // Horse
+    const wrap = document.createElement('div');
+    wrap.className = 'horse-wrap';
+    wrap.style.left = '0px';
+    wrap.innerHTML = `<span class="horse-emoji" id="he${i}">${horse.emoji}</span>
+                      <span class="horse-label" style="color:${horse.color}">${horse.name}</span>`;
+    lt.appendChild(wrap);
+    horseDivs.push(wrap);
+  });
+}
+
+function buildBetSelect() {
+  const sel = document.getElementById('bet-horse');
+  sel.innerHTML = '';
+  HORSES.forEach((h, i) => {
+    const o = document.createElement('option');
+    o.value = i;
+    o.textContent = `${h.emoji} ${h.name} (x${ODDS[i]})`;
+    sel.appendChild(o);
+  });
+  updateOddsDisplay();
+  sel.addEventListener('change', updateOddsDisplay);
+}
+
+function updateOddsDisplay() {
+  const i = +document.getElementById('bet-horse').value;
+  document.getElementById('bet-odds-display').textContent = `Коэфф: x${ODDS[i]}`;
+}
+
+// ===== RACE LOGIC =====
+function startRace() {
+  if (raceState === 'running') return;
+
+  // Validate bet
+  const betAmt = +document.getElementById('bet-amount').value;
+  if (betAmt > wallet) {
+    alert('Мөнгө хүрэхгүй байна!');
+    return;
+  }
+
+  document.getElementById('result-text').textContent = '';
+  document.getElementById('bet-result').textContent = '';
+  document.getElementById('rank-list').innerHTML = '';
+  document.getElementById('startBtn').disabled = true;
+  document.getElementById('status-msg').textContent = '🏇 Урлдаан явагдаж байна...';
+
+  // Lock bet
+  wallet -= betAmt;
+  updateWallet();
+
+  raceState = 'running';
+
+  // Start gallop animation
+  HORSES.forEach((_, i) => {
+    document.getElementById(`he${i}`).classList.add('running');
+  });
+
+  animTimer = setInterval(tick, TICK_MS);
+}
+
+function tick() {
+  const tw = TRACK_W();
+  const finishPx = tw * FINISH_PCT;
+
+  HORSES.forEach((horse, i) => {
+    if (positions[i] >= FINISH_PCT) return; // already finished
+
+    // Random speed variation (simulate jockeying)
+    const spurt    = Math.random() < 0.05 ? 1.5 : 1;   // occasional burst
+    const fatigue  = 1 - positions[i] * 0.15;           // slight fatigue
+    const wobble   = (Math.random() - 0.5) * 1.0;
+    const delta    = (horse.baseSpeed + wobble) * spurt * fatigue;
+
+    positions[i] = Math.min(FINISH_PCT + 0.001, positions[i] + delta / 1000);
+
+    // Update visual position
+    const px = positions[i] * tw;
+    horseDivs[i].style.left = Math.max(0, px - 20) + 'px';
+
+    // Speed bar (show current speed fraction)
+    const frac = Math.min(100, (positions[i] / FINISH_PCT) * 100);
+    speedBars[i].style.width = frac + '%';
+
+    // Check finish
+    if (positions[i] >= FINISH_PCT && !finishOrder.includes(i)) {
+      finishOrder.push(i);
+    }
+  });
+
+  // Race done when all horses finished
+  if (finishOrder.length === HORSES.length) {
+    clearInterval(animTimer);
+    raceState = 'finished';
+    endRace();
+  }
+}
+
+function endRace() {
+  // Stop animations
+  HORSES.forEach((_, i) => {
+    document.getElementById(`he${i}`).classList.remove('running');
+  });
+
+  const winner = finishOrder[0];
+  const betHorse = +document.getElementById('bet-horse').value;
+  const betAmt   = +document.getElementById('bet-amount').value;
+
+  // Winner display
+  const resultEl = document.getElementById('result-text');
+  resultEl.textContent = `🏆 1-р байр: ${HORSES[winner].emoji} ${HORSES[winner].name}!`;
+
+  // Bet result
+  const betEl = document.getElementById('bet-result');
+  if (winner === betHorse) {
+    const prize = Math.floor(betAmt * ODDS[betHorse]);
+    wallet += betAmt + prize;
+    betEl.className = 'win-text';
+    betEl.textContent = `🎉 Таны мори ялсан! +${prize}₮ хонжоо авлаа!`;
+    launchConfetti();
+  } else {
+    betEl.className = 'lose-text';
+    betEl.textContent = `😢 Таны мори ялаагүй. ${HORSES[betHorse].emoji} ${HORSES[betHorse].name} — ${finishOrder.indexOf(betHorse)+1}-р байр.`;
+  }
+
+  updateWallet();
+  showLeaderboard();
+
+  document.getElementById('status-msg').textContent = '✅ Урлдаан дууслаа!';
+  document.getElementById('startBtn').disabled = false;
+}
+
+function showLeaderboard() {
+  const list = document.getElementById('rank-list');
+  const medals = ['🥇','🥈','🥉','4️⃣','5️⃣','6️⃣'];
+  finishOrder.forEach((hi, rank) => {
+    const li = document.createElement('li');
+    li.textContent = `${medals[rank]} ${HORSES[hi].emoji} ${HORSES[hi].name}`;
+    list.appendChild(li);
+  });
+}
+
+function resetRace() {
+  clearInterval(animTimer);
+  raceState = 'idle';
+  document.getElementById('result-text').textContent = '';
+  document.getElementById('bet-result').textContent = '';
+  document.getElementById('rank-list').innerHTML = '';
+  document.getElementById('startBtn').disabled = false;
+  document.getElementById('status-msg').textContent = '🎯 Дуртай морио сонгоод, мөнгөө тавь!';
+  buildTrack();
+}
+
+function updateWallet() {
+  document.getElementById('wallet').textContent = `💰 Мөнгө: ${wallet}₮`;
+}
+
+// ===== CONFETTI =====
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const particles = Array.from({length: 120}, () => ({
+    x: Math.random() * canvas.width,
+    y: -10,
+    r: Math.random() * 8 + 4,
+    color: `hsl(${Math.random()*360},90%,60%)`,
+    dx: (Math.random()-0.5)*4,
+    dy: Math.random()*4+2,
+    rot: Math.random()*360,
+    drot: (Math.random()-0.5)*6,
+  }));
+
+  let frames = 0;
+  function draw() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p => {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot * Math.PI/180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.r/2, -p.r/2, p.r, p.r*0.6);
+      ctx.restore();
+      p.x += p.dx; p.y += p.dy; p.rot += p.drot;
+    });
+    frames++;
+    if (frames < 120) requestAnimationFrame(draw);
+    else ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+  draw();
+}
+
+// ===== INIT =====
+buildTrack();
+buildBetSelect();
+</script>
+</body>
+</html>
